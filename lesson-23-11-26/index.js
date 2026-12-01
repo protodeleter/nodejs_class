@@ -73,7 +73,7 @@ app.get('/api/users/:id', (req, res) => {
     const arr = JSON.parse(fl)
 
     const singleItem = arr.find(
-        product => product.id === Number( req.params.id ),
+        user => user.id === Number( req.params.id ),
     );
 
     if (typeof singleItem === "undefined") {
@@ -84,28 +84,53 @@ app.get('/api/users/:id', (req, res) => {
 
 app.get('/api/us/filter/', (req, res) => {
     const fl = fs.readFileSync(__dirname + "/users.json", "utf-8" )
-
-    console.log( req.query )
-
+    let result = [];
     const arr = JSON.parse(fl)
+    const minAge = req.query.minAge;
+    const maxAge = req.query.maxAge;
 
-    const foundUsers = []
+    if (minAge.length <= 0 || maxAge <= 0) {
+        result = "Wrong length"
+        res.json(result)
+    }
+
+    const ma =  parseInt(minAge)
+    const maxa= parseInt(maxAge)
+
+    if (typeof ma === "undefined" || typeof maxa === "undefined" || isNaN(ma) || isNaN(maxa) ){
+        result = "Some error"
+        res.json(result)
+    }
+
+    if ( parseInt(req.query.minAge) > parseInt( req.query.maxAge ) ) {
+        result =  "Max age must be bigger then min age"
+        res.json( (result) )
+    }
     arr.map( (item) => {
         if ( Math.abs(item.age) >= Math.abs( req.query.minAge) && Math.abs( item.age) <= Math.abs( req.query.maxAge ) ) {
-
-            console.log(item)
-            foundUsers.push(item)
+            result.push(item)
         }
-    } )
-
-    console.log(foundUsers)
-    res.end()
-
-    // if (typeof singleItem === "undefined") {
-    //     res.send("Not found")
-    // }
-    // res.json(singleItem)
+    })
+    res.json( (result) )
 })
+
+app.get('/user/:id', (req, res) => {
+
+    const templ = fs.readFileSync(__dirname+"/user.html", "utf-8");
+    const fl = fs.readFileSync(__dirname + "/users.json", "utf-8" )
+    const arr = JSON.parse(fl)
+    const singleItem = arr.find(
+        user => user.id === Number( req.params.id ),
+    );
+
+    let fst = templ.replaceAll(["{{id}}" ] , singleItem.id)
+    let sc = fst.replaceAll("{{name}}" ,  singleItem.name )
+    res.end(sc);
+
+});
+
+
+
 
 app.listen(port, () => {
     console.log(`Example app listening on port ${port}`);
