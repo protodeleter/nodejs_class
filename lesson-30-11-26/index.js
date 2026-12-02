@@ -18,13 +18,33 @@ const users = [
 // Storage of the currently authorized user
 let currentUser = null;
 
-app.use([authorise])
+
+
+
+
 app.post('/login', (req, res, next) => {
-
-    authorise.
-
+    currentUser = authorise(req,res,next,users)
+    if (currentUser.length > 0 ) {
+        res.json([{"message" : "Login successfull", "user": currentUser}])
+    } else {
+        res.json([{"message" : "Login Failed", "user": currentUser}])
+    }
     res.end();
 });
+
+
+// app.post('/admin-login', (req, res, next) => {
+//
+//     currentUser = authorise(req,res,next,users)
+//
+//     if (currentUser.length > 0 ) {
+//         res.json([{"message" : "Login successfull", "user": currentUser}])
+//     } else {
+//         res.json([{"message" : "Login Failed", "user": currentUser}])
+//     }
+//
+//     res.end();
+// });
 
 
 // Start the server
