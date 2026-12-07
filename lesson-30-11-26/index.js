@@ -19,9 +19,6 @@ const users = [
 let currentUser = null;
 
 
-
-
-
 app.post('/login', (req, res, next) => {
     currentUser = authorise(req,res,next,users)
     if (currentUser.length > 0 ) {
