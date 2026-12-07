@@ -17,14 +17,18 @@ const loadTpl = function (req, res, next) {
 }
 
 app.use('/users', loadTpl);
-app.use('/not-users', loadTpl)
+app.use(loadTpl)
 app.get('/users', (req, res, next) => {
     res.end(curTpl)
 })
 
-app.get('/not-users', (req, res, next) => {
-    res.end(curTpl)
-})
+app.use((req, res, next) => {
+
+res.end()
+});
+// app.get('/not-users', (req, res, next) => {
+//     res.end(curTpl)
+// })
 
 app.listen(3000, () => {
 
